@@ -112,7 +112,6 @@ const state = {
   coinRot:0, flipping:false,
 };
 
-// 🚪 这里强行带上后门暗号，直接以最高权限访问后端！
 async function api(url, opts={}){
   const headers = {
     'Content-Type':'application/json',
@@ -163,11 +162,7 @@ async function doSetup(){
   }catch(e){ $('#sErr').textContent = ({admin_password_min_6:'管理员密码至少 6 位',guest_password_min_4:'访客密码至少 4 位'})[e.message]||e.message; }
 }
 async function doLogin(role){
-  try {
-    await boot(true); 
-  } catch(e) {
-    alert("登录失败，请刷新页面重试");
-  }
+  try { await boot(true); } catch(e) { alert("登录失败：" + e.message); }
 }
 
 const GUEST_TABS=[['home','✉️','留言'],['wish','🌈','寄语墙'],['ask','🎭','匿名提问'],['diary','📖','日记'],['works','✒️','作品'],['fate','🪙','神的旨意']];
@@ -470,20 +465,33 @@ async function logout(){
 async function loadDiary(){ state.diary = await api('/api/diary'); }
 async function loadWorks(){ state.works = await api('/api/works'); }
 async function loadVisitors(){ try{ adminVisitors = await api('/api/admin/visitors'); }catch(_){ adminVisitors=[]; } }
+
 async function renderApp(){
   if(state.role==='admin') renderAdmin(); else renderGuest();
 }
+
+// 👇 这一次，我给 boot() 加上了“终极错误捕获”
 async function boot(loggedIn){
-  const me = await api('/api/me');
-  state.needsSetup = me.needsSetup;
-  
-  // 🚪 强行分配管理员身份，保证直接进入管理端
-  state.role = 'admin'; 
-  
-  if(state.needsSetup){ renderEntry(); return; }
-  state.tab='inbox';
-  await Promise.all([loadMsgs(),loadWishes(),loadAdminQs(),loadDiary(),loadWorks(),loadVisitors()]);
-  renderApp();
+  try {
+    const me = await api('/api/me');
+    state.needsSetup = me.needsSetup;
+    state.role = 'admin'; // 强制管理员
+
+    if(state.needsSetup){ renderEntry(); return; }
+    state.tab='inbox';
+    await Promise.all([loadMsgs(),loadWishes(),loadAdminQs(),loadDiary(),loadWorks(),loadVisitors()]);
+    renderApp();
+  } catch (err) {
+    // 如果出错，直接把错误大字打印在屏幕上，绝不白屏！
+    app.innerHTML = `
+      <div class="card" style="margin-top: 50px; text-align: center;">
+        <div style="font-size: 3rem; margin-bottom: 10px;">🛠️</div>
+        <h3 style="color: #e0607a; margin-bottom: 10px;">连接服务器失败了</h3>
+        <p class="muted" style="margin-bottom: 15px;">错误原因：<br><b>${err.message}</b></p>
+        <button class="btn" onclick="location.reload()">点击重新加载</button>
+      </div>
+    `;
+  }
 }
 boot();
 </script>

@@ -154,5 +154,5 @@ const server = http.createServer(async (req,res)=>{
       return await r.handler({...req, body, params, url:u}, res); }
     send(res,404,{error:'not_found'});
   }catch(e){ console.error(e); send(res,500,{error:'server_error'}); }
-});
-server.listen(process.env.PORT||3000, ()=>console.log('listening on', process.env.PORT||3000));
+  });
+server.listen(process.env.PORT || 3000, '0.0.0.0', () => console.log('listening on', process.env.PORT || 3000));

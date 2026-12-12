@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf6f0">
+<title>我的私人互动空间</title>
+<style>
+:root{
+  --bg:#fdf6f0; --card:#ffffff; --ink:#5a4a4a; --ink2:#9a8a8a;
+  --pink:#f4a7b9; --pink2:#fbdce4; --green:#a8d5ba; --yellow:#fbe3a3;
+  --blue:#aecbe8; --purple:#d5c2ec; --line:#f0e4dc; --radius:18px;
+  --admin:#4a3f5a;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+#app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:86px}
+input,textarea,button,select{font-family:inherit;font-size:1rem;color:var(--ink)}
+input,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;outline:none}
+input:focus,textarea:focus{border-color:var(--pink)}
+textarea{resize:vertical;min-height:90px}
+button{border:none;cursor:pointer}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;background:var(--pink);color:#fff;font-weight:600;font-size:1.02rem}
+.btn.ghost{background:#fff;color:var(--pink);border:1.5px solid var(--pink)}
+.btn.small{width:auto;padding:6px 14px;font-size:.88rem;border-radius:10px}
+.btn.dark{background:var(--admin)}
+.card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 2px 14px rgba(190,150,140,.10);margin:12px}
+.muted{color:var(--ink2);font-size:.85rem}
+.center{text-align:center}
+.err{color:#e0607a;font-size:.85rem;margin-top:8px;min-height:1.2em}
+.topbar{position:sticky;top:0;z-index:10;background:rgba(253,246,240,.92);backdrop-filter:blur(8px);padding:14px 18px 10px;display:flex;align-items:center;justify-content:space-between}
+.topbar h1{font-size:1.15rem;font-weight:700}
+/* 底部导航 */
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .tab{flex:1;text-align:center;padding:9px 2px 7px;color:var(--ink2);font-size:.68rem;cursor:pointer}
+nav.tabs .tab.on{color:var(--pink);font-weight:700}
+nav.tabs .tab .ico{font-size:1.3rem;display:block;margin-bottom:2px}
+nav.tabs.admin .tab.on{color:var(--admin)}
+/* 入口页 */
+.hero{padding:56px 24px 8px;text-align:center}
+.hero .logo{font-size:3rem}
+.hero h1{font-size:1.5rem;margin:10px 0 6px}
+.entry-card{margin:14px 18px}
+h3.sec{font-size:1.05rem;margin-bottom:10px}
+/* 聊天流 */
+.msg-row{display:flex;margin:10px 0}
+.msg-row.right{justify-content:flex-end}
+.bubble{max-width:78%;padding:10px 14px;border-radius:16px;background:#fff;box-shadow:0 1px 6px rgba(190,150,140,.12);position:relative;word-break:break-word}
+.msg-row.right .bubble{background:var(--pink2);border-bottom-right-radius:4px}
+.msg-row.left .bubble{border-bottom-left-radius:4px}
+.bubble .nick{font-size:.75rem;color:var(--ink2);margin-bottom:3px}
+.bubble .time{font-size:.68rem;color:var(--ink2);margin-top:5px}
+.sys{text-align:center;color:var(--ink2);font-size:.78rem;margin:14px 0}
+/* 便签墙 */
+.wall{column-count:2;column-gap:12px;padding:0 14px}
+.note{break-inside:avoid;margin:0 0 12px;padding:14px;border-radius:4px 18px 18px 18px;box-shadow:0 3px 10px rgba(120,90,90,.16);position:relative;transform:rotate(-.6deg)}
+.note:nth-child(2n){transform:rotate(.7deg)}
+.note.s0{background:var(--yellow)} .note.s1{background:var(--pink2)} .note.s2{background:var(--green)} .note.s3{background:var(--blue)}
+.note .who{font-size:.72rem;opacity:.75;margin-top:8px}
+.note .del{position:absolute;top:6px;right:8px;font-size:.75rem;opacity:.5;cursor:pointer}
+.style-pick{display:flex;gap:10px;margin:8px 0}
+.style-pick .sw{width:34px;height:34px;border-radius:8px;border:2px solid transparent;cursor:pointer}
+.style-pick .sw.on{border-color:var(--ink)}
+.sw.s0{background:var(--yellow)} .sw.s1{background:var(--pink2)} .sw.s2{background:var(--green)} .sw.s3{background:var(--blue)}
+/* 问答墙 */
+.qa{background:#fff;border-radius:var(--radius);padding:16px;margin:12px;box-shadow:0 2px 14px rgba(190,150,140,.10)}
+.qa .q{font-weight:600}
+.qa .who{font-size:.75rem;color:var(--ink2);margin-bottom:6px}
+.qa .a{margin-top:10px;background:var(--pink2);border-radius:12px;padding:10px 12px}
+.qa .wait{margin-top:10px;font-size:.82rem;color:#c9a24a}
+.tag{display:inline-block;font-size:.7rem;padding:2px 9px;border-radius:99px;background:var(--pink2);color:#b0506a;margin-left:6px}
+.tag.wait{background:#f4ecd6;color:#a08030}
+/* 日历 */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin:6px 14px}
+.cal-head button{background:none;font-size:1.2rem;color:var(--pink);padding:4px 12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 14px}
+.cal-grid .dow{text-align:center;font-size:.72rem;color:var(--ink2)}
+.cal-grid .day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:.92rem;cursor:pointer;position:relative}
+.cal-grid .day.dim{color:#ddd0c8}
+.cal-grid .day.has{background:var(--pink2);font-weight:700;color:#b0506a}
+.cal-grid .day.sel{outline:2px solid var(--pink)}
+.tl{border-left:3px solid var(--pink2);margin:6px 24px;padding-left:18px}
+.tl-item{margin-bottom:18px;position:relative}
+.tl-item::before{content:'';position:absolute;left:-25px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--pink)}
+.tl-item .dt{font-size:.78rem;color:var(--pink);font-weight:700}
+.view-switch{display:flex;gap:8px;margin:4px 14px}
+.view-switch button{flex:1;padding:8px;border-radius:10px;background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+.view-switch button.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+/* 作品 */
+.work-item{padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.work-body{white-space:pre-wrap;line-height:1.75;font-size:1rem;padding:6px 2px}
+/* 抽签 */
+.coin-stage{perspective:800px;display:flex;justify-content:center;margin:34px 0 10px}
+.coin{width:170px;height:170px;position:relative;transform-style:preserve-3d;transition:transform 2.1s cubic-bezier(.2,.7,.2,1)}
+.coin.flipping{animation:none}
+.coin .face{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.6rem;font-weight:800;backface-visibility:hidden;box-shadow:inset 0 0 0 8px rgba(255,255,255,.45), 0 8px 24px rgba(180,120,120,.3)}
+.coin .front{background:radial-gradient(circle at 35% 30%, #ffe9b8, #f0b64e)}
+.coin .back{background:radial-gradient(circle at 35% 30%, #d5c2ec, #9a7ec4);transform:rotateX(180deg)}
+.verse-result{text-align:center;font-size:1.5rem;font-weight:800;color:#b0506a;margin:16px 0;min-height:2rem}
+.empty{padding:44px 20px;text-align:center;color:var(--ink2)}
+.empty .big{font-size:2.4rem;margin-bottom:8px}
+.row{display:flex;gap:10px;margin-top:10px}
+.row>*{flex:1}
+.admin-badge{background:var(--admin);color:#fff;font-size:.68rem;padding:2px 9px;border-radius:99px}
+.chip{font-size:.7rem;background:#f2ece6;border-radius:99px;padding:2px 9px;color:var(--ink2)}
+@media(min-width:521px){body{background:#f7ede6}#app{background:var(--bg);box-shadow:0 0 40px rgba(180,140,130,.15)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $ = s=>document.querySelector(s);
+const app = document.getElementById('app');
+const state = {
+  role:null, needsSetup:false, tab:'home',
+  visitorId: localStorage.getItem('ps_vid') || (()=>{const v=crypto.randomUUID();localStorage.setItem('ps_vid',v);return v;})(),
+  wishes:[], questions:[], diary:[], works:[],
+  calMonth:null, selDate:null, diaryView:'cal',
+  coinRot:0, flipping:false,
+};
+
+async function api(url, opts={}){
+  const r = await fetch(url, {headers:{'Content-Type':'application/json'}, ...opts});
+  if(!r.ok){ let e={}; try{e=await r.json()}catch(_){} throw new Error(e.error||('HTTP '+r.status)); }
+  return r.json();
+}
+const post=(u,b)=>api(u,{method:'POST',body:JSON.stringify(b||{})});
+const put=(u,b)=>api(u,{method:'PUT',body:JSON.stringify(b||{})});
+const del=u=>api(u,{method:'DELETE'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtT=iso=>{const d=new Date(iso);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const fmtD=d=>d; // YYYY-MM-DD
+function toast(msg){ const t=document.createElement('div'); t.textContent=msg;
+  t.style.cssText='position:fixed;top:18%;left:50%;transform:translateX(-50%);background:#5a4a4a;color:#fff;padding:10px 22px;border-radius:99px;z-index:99;font-size:.92rem;box-shadow:0 6px 20px rgba(0,0,0,.2)';
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
+
+/* ================= 入口 ================= */
+function renderEntry(){
+  const s = state.needsSetup;
+  app.innerHTML = `
+  <div class="hero"><div class="logo">🏡</div><h1>我的私人互动空间</h1><p class="muted">一处温柔的小角落</p></div>
+  ${s ? `
+  <div class="card entry-card">
+    <h3 class="sec">✨ 首次初始化</h3>
+    <p class="muted" style="margin-bottom:12px">请设置管理员密码（≥6位）与访客密码（≥4位）。密码只保存在服务器，不会出现在前端。</p>
+    <input id="sAdmin" type="password" placeholder="管理员密码" style="margin-bottom:10px">
+    <input id="sGuest" type="password" placeholder="访客密码" style="margin-bottom:10px">
+    <button class="btn" onclick="doSetup()">完成初始化</button>
+    <div class="err" id="sErr"></div>
+  </div>` : `
+  <div class="card entry-card">
+    <h3 class="sec">🌷 访客进入</h3>
+    <p class="muted" style="margin-bottom:12px">无需注册，输入访客密码即可进入。系统会自动为你分配一个匿名访客 ID。</p>
+    <input id="gPw" type="password" placeholder="访客密码" style="margin-bottom:10px">
+    <button class="btn" onclick="doLogin('guest')">进入访客端</button>
+    <div class="err" id="gErr"></div>
+  </div>
+  <div class="card entry-card">
+    <h3 class="sec">🔐 管理员登录</h3>
+    <input id="aPw" type="password" placeholder="管理员密码" style="margin-bottom:10px">
+    <button class="btn dark" onclick="doLogin('admin')">进入管理端</button>
+    <div class="err" id="aErr"></div>
+  </div>`}`;
+}
+async function doSetup(){
+  try{
+    await post('/api/setup',{adminPassword:$('#sAdmin').value, guestPassword:$('#sGuest').value});
+    state.needsSetup=false; toast('初始化完成，请登录'); renderEntry();
+  }catch(e){ $('#sErr').textContent = ({admin_password_min_6:'管理员密码至少 6 位',guest_password_min_4:'访客密码至少 4 位'})[e.message]||e.message; }
+}
+async function doLogin(role){
+  const pwEl = role==='admin'?$('#aPw'):$('#gPw'), errEl = role==='admin'?$('#aErr'):$('#gErr');
+  try{
+    await post('/api/login',{role,password:pwEl.value});
+    if(role==='guest'){ try{ await post('/api/visitors/track',{visitorId:state.visitorId}); }catch(_){} }
+    await boot(true);
+  }catch(e){ errEl.textContent = e.message==='wrong_password' ? '密码不正确' : e.message; }
+}
+
+/* ================= 底部导航 ================= */
+const GUEST_TABS=[['home','✉️','留言'],['wish','🌈','寄语墙'],['ask','🎭','匿名提问'],['diary','📖','日记'],['works','✒️','作品'],['fate','🪙','神的旨意']];
+const ADMIN_TABS=[['inbox','✉️','留言箱'],['wish','🌈','寄语管理'],['ask','🙋','提问管理'],['diary','📖','日记管理'],['works','✒️','作品管理'],['me','⚙️','设置']];
+function navHTML(){
+  const tabs = state.role==='admin'?ADMIN_TABS:GUEST_TABS;
+  return `<nav class="tabs ${state.role==='admin'?'admin':''}">`+tabs.map(t=>
+    `<div class="tab ${state.tab===t[0]?'on':''}" onclick="go('${t[0]}')"><span class="ico">${t[1]}</span>${t[2]}</div>`).join('')+`</nav>`;
+}
+function topHTML(title,extra=''){
+  return `<div class="topbar"><h1>${title}</h1><div>${state.role==='admin'?'<span class="admin-badge">管理员</span>':''}${extra}</div></div>`;
+}
+function go(tab){ state.tab=tab; renderApp(); window.scrollTo(0,0); }
+function empty(big,text){ return `<div class="empty"><div class="big">${big}</div>${text}</div>`; }
+/* ================= 访客端 ================= */
+function renderGuest(){
+  const t=state.tab;
+  if(t==='home')   app.innerHTML = topHTML('✉️ 给我留言') + guestHome() + navHTML();
+  else if(t==='wish') app.innerHTML = topHTML('🌈 寄语墙') + guestWish() + navHTML();
+  else if(t==='ask')  app.innerHTML = topHTML('🎭 匿名提问箱') + guestAsk() + navHTML();
+  else if(t==='diary')app.innerHTML = topHTML('📖 时间轴日记') + guestDiary() + navHTML();
+  else if(t==='works')app.innerHTML = topHTML('✒️ 文字作品') + guestWorks() + navHTML();
+  else if(t==='fate') app.innerHTML = topHTML('🪙 神的旨意') + guestFate() + navHTML();
+}
+/* 留言（仅管理员可见，访客提交后只见“已送达”） */
+function guestHome(){
+  return `<div class="card">
+    <h3 class="sec">想对我说的话</h3>
+    <input id="mNick" placeholder="昵称（可选）" maxlength="30" style="margin-bottom:10px">
+    <textarea id="mContent" placeholder="写下你的留言…只有空间主人能看到" maxlength="2000"></textarea>
+    <button class="btn" style="margin-top:12px" onclick="sendMsg()">发送</button>
+    <div class="err" id="mErr"></div>
+    <p class="muted center" style="margin-top:14px">🕊️ 留言是私密的，只有管理员能看到，其他访客不会看到。</p>
+  </div>`;
+}
+async function sendMsg(){
+  const c=$('#mContent').value.trim();
+  if(!c){$('#mErr').textContent='内容不能为空';return;}
+  try{
+    await post('/api/messages',{nickname:$('#mNick').value.trim(),content:c,visitorId:state.visitorId});
+    $('#mContent').value=''; $('#mNick').value=''; $('#mErr').textContent='';
+    toast('已送达 ✓');
+  }catch(e){$('#mErr').textContent=e.message;}
+}
+/* 寄语墙 */
+let wishStyle=0;
+function guestWish(){
+  const list = state.wishes.length ? `<div class="wall">`+state.wishes.map(w=>
+    `<div class="note s${w.style}">${esc(w.content)}<div class="who">—— ${esc(w.nickname||'一位访客')} · ${fmtT(w.created_at)}</div></div>`).join('')+`</div>`
+    : empty('🌈','墙上还没有便签，来贴第一张吧');
+  return `<div class="card">
+    <h3 class="sec">写下心愿，贴上墙 ✨</h3>
+    <input id="wNick" placeholder="昵称（可选）" maxlength="30" style="margin-bottom:10px">
+    <textarea id="wContent" placeholder="你的小心愿…" maxlength="500" style="min-height:70px"></textarea>
+    <div class="style-pick">${[0,1,2,3].map(i=>`<div class="sw s${i} ${wishStyle===i?'on':''}" onclick="wishStyle=${i};renderApp()"></div>`).join('')}</div>
+    <button class="btn" onclick="sendWish()">贴上去 🩷</button>
+    <div class="err" id="wErr"></div>
+  </div>${list}`;
+}
+async function sendWish(){
+  const c=$('#wContent').value.trim();
+  if(!c){$('#wErr').textContent='写点什么再贴吧';return;}
+  try{
+    await post('/api/wishes',{nickname:$('#wNick').value.trim(),content:c,style:wishStyle,visitorId:state.visitorId});
+    await loadWishes(); state.tab='wish'; renderApp(); toast('贴上墙啦 🌟');
+  }catch(e){$('#wErr').textContent=e.message;}
+}
+async function loadWishes(){ state.wishes = await api('/api/wishes'); }
+/* 匿名提问 */
+function guestAsk(){
+  const list = state.questions.length ? state.questions.map(q=>`
+    <div class="qa">
+      <div class="who">匿名访客 · ${fmtT(q.asked_at)} ${q.status==='answered'?'<span class="tag">已回答</span>':'<span class="tag wait">等待回答</span>'}</div>
+      <div class="q">${esc(q.content)}</div>
+      ${q.status==='answered'&&q.answer?`<div class="a"><b>回答：</b>${esc(q.answer)}</div>`:`<div class="wait">✨ 这个问题正在等待空间主人回答…</div>`}
+    </div>`).join('') : empty('🎭','还没有提问，来提第一个问题吧');
+  return `<div class="card">
+    <h3 class="sec">匿名提问</h3>
+    <p class="muted" style="margin-bottom:10px">这里名义匿名：所有访客都只显示「匿名访客」，你的访客 ID 只有管理员可见。</p>
+    <textarea id="qContent" placeholder="大胆地问吧…" maxlength="2000"></textarea>
+    <button class="btn" style="margin-top:12px" onclick="sendQ()">匿名提交</button>
+    <div class="err" id="qErr"></div>
+  </div>
+  <h3 class="sec" style="margin:6px 20px 0">公开问答墙</h3>${list}`;
+}
+async function sendQ(){
+  const c=$('#qContent').value.trim();
+  if(!c){$('#qErr').textContent='问题不能为空';return;}
+  try{
+    await post('/api/questions',{content:c,visitorId:state.visitorId});
+    await loadQA(); renderApp(); toast('已匿名提交 ✓');
+  }catch(e){$('#qErr').textContent=e.message;}
+}
+async function loadQA(){ state.questions = await api('/api/questions/public'); }
+/* 日记（访客只读） */
+function guestDiary(){
+  if(!state.calMonth){ const n=new Date(); state.calMonth={y:n.getFullYear(),m:n.getMonth()}; }
+  const {y,m}=state.calMonth;
+  const dates=new Set(state.diary.map(d=>d.date));
+  const head=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  let cells='';
+  ['日','一','二','三','四','五','六'].forEach(d=>cells+=`<div class="dow">${d}</div>`);
+  for(let i=0;i<head;i++)cells+='<div class="day dim"></div>';
+  for(let d=1;d<=days;d++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    cells+=`<div class="day ${dates.has(ds)?'has':''} ${state.selDate===ds?'sel':''}" onclick="selDiary('${ds}')">${d}</div>`;
+  }
+  const sel = state.diary.find(d=>d.date===state.selDate);
+  const months={};
+  state.diary.forEach(d=>{const k=d.date.slice(0,7);(months[k]=months[k]||[]).push(d);});
+  const tl = Object.keys(months).sort().reverse().map(k=>
+    `<div style="margin:14px 24px 4px;font-weight:800;color:var(--pink)">${k.replace('-',' 年 ')} 月</div><div class="tl">`+
+    months[k].map(d=>`<div class="tl-item"><div class="dt">${d.date.slice(8)} 日</div><b>${esc(d.title||'无题')}</b><div class="muted" style="white-space:pre-wrap;line-height:1.7;margin-top:4px">${esc(d.body)}</div></div>`).join('')+`</div>`).join('');
+  const body = state.diaryView==='cal'
+    ? `<div class="cal-head"><button onclick="calMove(-1)">‹</button><b>${y} 年 ${m+1} 月</b><button onclick="calMove(1)">›</button></div>
+       <div class="cal-grid">${cells}</div>
+       ${state.selDate ? (sel ? `<div class="card"><h3 class="sec">${esc(sel.title||'无题')} <span class="muted" style="font-size:.8rem;font-weight:400">${sel.date}</span></h3><div class="work-body">${esc(sel.body)}</div></div>` : `<p class="muted center" style="padding:14px">这一天还没有日记</p>`) : `<p class="muted center" style="padding:14px">点击带标记的日期查看日记</p>`}`
+    : (state.diary.length ? tl : empty('📖','还没有日记'));
+  return `<div class="view-switch">
+      <button class="${state.diaryView==='cal'?'on':''}" onclick="state.diaryView='cal';renderApp()">📅 日历</button>
+      <button class="${state.diaryView==='tl'?'on':''}" onclick="state.diaryView='tl';renderApp()">🕰️ 时间轴</button>
+    </div>${body}`;
+}
+function calMove(n){ let {y,m}=state.calMonth; m+=n; if(m<0){m=11;y--;} if(m>11){m=0;y++;} state.calMonth={y,m}; renderApp(); }
+function selDiary(ds){ state.selDate=ds; state.diaryView='cal'; renderApp(); }
+/* 作品（访客只读） */
+function guestWorks(){
+  if(state.workView){ const w=state.works.find(x=>x.id===state.workView);
+    return `<div class="card"><button class="btn ghost small" onclick="state.workView=null;renderApp()">← 返回列表</button>
+      <h3 class="sec" style="margin-top:14px">${esc(w.title)}</h3>
+      <p class="muted" style="margin-bottom:10px">发布于 ${fmtT(w.published_at)}</p>
+      <div class="work-body">${esc(w.body)}</div></div>`; }
+  return state.works.length ? `<div class="card" style="padding:4px 0">`+state.works.map(w=>
+    `<div class="work-item" onclick="state.workView=${w.id};renderApp()"><div><b>${esc(w.title)}</b><div class="muted" style="font-size:.8rem">${fmtT(w.published_at)}</div></div><span>›</span></div>`).join('')+`</div>`
+    : empty('✒️','还没有发布作品');
+}
+/* 神的旨意（抽签，纯随机，结果不持久化） */
+function guestFate(){
+  return `<div class="card center" style="margin-top:20px">
+    <p class="muted">心中默念你的问题，然后交给命运 🌙</p>
+    <div class="coin-stage"><div class="coin" id="coin">
+      <div class="face front">正</div><div class="face back">反</div>
+    </div></div>
+    <div class="verse-result" id="verseResult"></div>
+    <button class="btn" onclick="flipCoin()">🪙 抽取神的旨意</button>
+  </div>
+  <p class="muted center" style="padding:0 30px">结果：正面=「是」 · 反面=「否」 · 立起来=「再想想」</p>`;
+}
+function flipCoin(){
+  if(state.flipping) return; state.flipping=true;
+  const r=Math.random();
+  const result = r<0.42?{face:0,text:'是 ✨'}: r<0.84?{face:1,text:'否 🌙'}:{face:2,text:'再想想 🍃'};
+  const coin=$('#coin'), out=$('#verseResult');
+  out.textContent='命运旋转中…';
+  const spins=4+Math.floor(Math.random()*2);
+  let deg;
+  if(result.face===2){ deg=state.coinRot+spins*360+90; } // 立起来：停在侧边
+  else { const base=result.face===0?0:180; deg=state.coinRot+spins*360+base-((state.coinRot+spins*360)%360-base+3600)%360; deg=state.coinRot+spins*360+(((base-(state.coinRot%360))%360+360)%360); }
+  state.coinRot=deg;
+  coin.style.transform=`rotateX(${deg}deg)`;
+  setTimeout(()=>{ out.textContent=result.text; state.flipping=false; },2100);
+}
+/* ================= 管理端 ================= */
+let adminMsgs=[], adminQs=[], adminVisitors=[];
+function renderAdmin(){
+  const t=state.tab;
+  if(t==='inbox')  app.innerHTML = topHTML('✉️ 留言收件箱') + adminInbox() + navHTML();
+  else if(t==='wish') app.innerHTML = topHTML('🌈 寄语管理') + adminWish() + navHTML();
+  else if(t==='ask')  app.innerHTML = topHTML('🙋 提问管理') + adminAsk() + navHTML();
+  else if(t==='diary')app.innerHTML = topHTML('📖 日记管理') + adminDiary() + navHTML();
+  else if(t==='works')app.innerHTML = topHTML('✒️ 作品管理') + adminWorks() + navHTML();
+  else if(t==='me')   app.innerHTML = topHTML('⚙️ 设置') + adminMe() + navHTML();
+}
+/* 留言聊天流（倒序：最新在顶部） */
+function adminInbox(){
+  return adminMsgs.length ? adminMsgs.map(m=>`
+    <div class="msg-row left"><div class="bubble">
+      <div class="nick">${esc(m.nickname||'未署名访客')} <span class="chip">ID:${esc(m.visitor_id||'未知')}</span></div>
+      ${esc(m.content)}<div class="time">${fmtT(m.created_at)} <span style="color:#e0607a;cursor:pointer" onclick="delMsg(${m.id})">删除</span></div>
+    </div></div>`).join('')
+    : empty('✉️','收件箱是空的');
+}
+async function loadMsgs(){ adminMsgs = await api('/api/messages'); }
+async function delMsg(id){ if(!confirm('删除这条留言？'))return; await del('/api/messages/'+id); await loadMsgs(); renderApp(); }
+/* 寄语管理 */
+function adminWish(){
+  return state.wishes.length ? `<div class="wall">`+state.wishes.map(w=>
+    `<div class="note s${w.style}">${esc(w.content)}
+      <div class="who">${esc(w.nickname||'未署名')} · ${fmtT(w.created_at)} · <span class="chip">${esc(w.visitor_id||'')}</span></div>
+      <span class="del" onclick="delWish(${w.id})">✕</span></div>`).join('')+`</div>`
+    : empty('🌈','墙上还没有便签');
+}
+async function delWish(id){ if(!confirm('删除这张便签？'))return; await del('/api/wishes/'+id); await loadWishes(); renderApp(); }
+/* 提问管理：含提问者身份 */
+function adminAsk(){
+  if(!adminQs.length) return empty('🙋','还没有收到提问');
+  return adminQs.map(q=>`
+    <div class="qa">
+      <div class="who">${fmtT(q.asked_at)} ${q.status==='answered'?'<span class="tag">已回答</span>':'<span class="tag wait">待回答</span>'}</div>
+      <div class="q">${esc(q.content)}</div>
+      <div class="muted" style="font-size:.78rem;margin-top:6px">
+        访客ID：${esc(q.visitor_id||'未知')} · 首次访问：${q.first_seen?fmtT(q.first_seen):'—'} · 设备：${esc(q.ua||'—')}
+      </div>
+      <textarea id="ans-${q.id}" placeholder="写下回答…" style="min-height:70px;margin-top:10px">${q.answer?esc(q.answer):''}</textarea>
+      <div class="row">
+        <button class="btn small" onclick="saveAnswer(${q.id})">${q.answer?'更新回答':'提交回答'}</button>
+        <button class="btn ghost small" style="color:#e0607a;border-color:#e0607a" onclick="delQ(${q.id})">删除问题</button>
+      </div>
+    </div>`).join('');
+}
+async function loadAdminQs(){ adminQs = await api('/api/questions'); }
+async function saveAnswer(id){
+  await put('/api/questions/'+id+'/answer',{answer:$('#ans-'+id).value});
+  toast('已保存'); await loadAdminQs(); renderApp();
+}
+async function delQ(id){ if(!confirm('删除这个问题？'))return; await del('/api/questions/'+id); await loadAdminQs(); renderApp(); }
+/* 日记管理 */
+function adminDiary(){
+  if(!state.calMonth){ const n=new Date(); state.calMonth={y:n.getFullYear(),m:n.getMonth()}; }
+  const {y,m}=state.calMonth;
+  const dates=new Set(state.diary.map(d=>d.date));
+  const head=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  let cells=''; ['日','一','二','三','四','五','六'].forEach(d=>cells+=`<div class="dow">${d}</div>`);
+  for(let i=0;i<head;i++)cells+='<div class="day dim"></div>';
+  for(let d=1;d<=days;d++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    cells+=`<div class="day ${dates.has(ds)?'has':''} ${state.selDate===ds?'sel':''}" onclick="adminSelDiary('${ds}')">${d}</div>`;
+  }
+  const cur = state.diary.find(d=>d.date===state.selDate);
+  return `<div class="cal-head"><button onclick="calMove(-1)">‹</button><b>${y} 年 ${m+1} 月</b><button onclick="calMove(1)">›</button></div>
+    <div class="cal-grid">${cells}</div>
+    <div class="card">
+      <h3 class="sec">${state.selDate?('📝 '+state.selDate+' 的日记'):'选择左侧日期'}</h3>
+      ${state.selDate?`
+      <input id="dTitle" placeholder="标题（可选）" maxlength="100" value="${cur?esc(cur.title):''}" style="margin-bottom:10px">
+      <textarea id="dBody" placeholder="写下这一天…" maxlength="20000" style="min-height:160px">${cur?esc(cur.body):''}</textarea>
+      <div class="row">
+        <button class="btn" onclick="saveDiary()">${cur?'更新':'保存'}日记</button>
+        ${cur?`<button class="btn ghost" style="color:#e0607a;border-color:#e0607a" onclick="delDiary()">删除</button>`:''}
+      </div><div class="err" id="dErr"></div>`:`<p class="muted">点击日历上的日期即可新增或编辑当天日记。</p>`}
+    </div>`;
+}
+function adminSelDiary(ds){ state.selDate=ds; renderApp(); }
+async function saveDiary(){
+  try{
+    await put('/api/diary/'+state.selDate,{title:$('#dTitle').value.trim(),body:$('#dBody').value});
+    toast('日记已保存'); await loadDiary(); renderApp();
+  }catch(e){$('#dErr').textContent=e.message;}
+}
+async function delDiary(){
+  if(!confirm('删除这一天的日记？'))return;
+  await del('/api/diary/'+state.selDate); await loadDiary(); state.selDate=null; renderApp();
+}
+/* 作品管理 */
+let editWork=null; // null=列表, 'new'=新建, id=编辑
+function adminWorks(){
+  if(editWork===null){
+    return `<div class="card"><button class="btn" onclick="editWork='new';renderApp()">＋ 发布新作品</button></div>`+
+      (state.works.length?`<div class="card" style="padding:4px 0">`+state.works.map(w=>
+        `<div class="work-item" onclick="editWork=${w.id};renderApp()"><div><b>${esc(w.title)}</b><div class="muted" style="font-size:.8rem">${fmtT(w.published_at)}</div></div>
+        <span style="color:#e0607a" onclick="event.stopPropagation();delWork(${w.id})">✕</span></div>`).join('')+`</div>`
+      : empty('✒️','还没有作品'));
+  }
+  const w = editWork==='new'?{title:'',body:''}:state.works.find(x=>x.id===editWork);
+  return `<div class="card">
+    <button class="btn ghost small" onclick="editWork=null;renderApp()">← 返回</button>
+    <h3 class="sec" style="margin-top:12px">${editWork==='new'?'发布新作品':'编辑作品'}</h3>
+    <input id="wTitle" placeholder="标题" maxlength="200" value="${esc(w.title)}" style="margin-bottom:10px">
+    <textarea id="wBody" placeholder="正文…" maxlength="50000" style="min-height:220px">${esc(w.body)}</textarea>
+    <button class="btn" style="margin-top:12px" onclick="saveWork()">保存</button><div class="err" id="wErr"></div>
+  </div>`;
+}
+async function saveWork(){
+  const b={title:$('#wTitle').value.trim(),body:$('#wBody').value};
+  if(!b.title||!b.body.trim()){$('#wErr').textContent='标题和正文不能为空';return;}
+  try{
+    if(editWork==='new') await post('/api/works',b); else await put('/api/works/'+editWork,b);
+    toast('已保存'); editWork=null; await loadWorks(); renderApp();
+  }catch(e){$('#wErr').textContent=e.message;}
+}
+async function delWork(id){ if(!confirm('删除这部作品？'))return; await del('/api/works/'+id); await loadWorks(); renderApp(); }
+/* 设置 */
+function adminMe(){
+  return `<div class="card">
+    <h3 class="sec">修改密码</h3>
+    <input id="pRole" type="hidden">
+    <div class="row" style="margin-top:0">
+      <button class="btn small" onclick="changePw('admin')">修改管理员密码</button>
+      <button class="btn ghost small" onclick="changePw('guest')">修改访客密码</button>
+    </div>
+    <div class="err" id="pErr"></div>
+  </div>
+  <div class="card">
+    <h3 class="sec">访客记录（${adminVisitors.length}）</h3>
+    ${adminVisitors.length?adminVisitors.map(v=>`<div style="padding:9px 0;border-bottom:1px solid var(--line);font-size:.85rem">
+      <span class="chip">${esc(v.id.slice(0,8))}…</span> ${esc(v.ua||'')}
+      <div class="muted" style="font-size:.75rem;margin-top:3px">首次 ${fmtT(v.first_seen)} · 最近 ${fmtT(v.last_seen)}</div>
+    </div>`).join(''):'<p class="muted">还没有访客记录</p>'}
+  </div>
+  <div class="card"><button class="btn dark" onclick="logout()">退出登录</button></div>`;
+}
+async function changePw(role){
+  const pw=prompt(`输入新的${role==='admin'?'管理员（≥6位）':'访客（≥4位）'}密码：`);
+  if(!pw) return;
+  try{ await post('/api/admin/password',{role,password:pw}); toast('密码已更新'); }
+  catch(e){$('#pErr').textContent=e.message;}
+}
+async function logout(){ await post('/api/logout'); location.reload(); }
+
+/* ================= 数据加载与启动 ================= */
+async function loadDiary(){ state.diary = await api('/api/diary'); }
+async function loadWorks(){ state.works = await api('/api/works'); }
+async function loadVisitors(){ try{ adminVisitors = await api('/api/admin/visitors'); }catch(_){ adminVisitors=[]; } }
+async function renderApp(){
+  if(state.role==='admin') renderAdmin(); else renderGuest();
+}
+async function boot(loggedIn){
+  const me = await api('/api/me');
+  state.needsSetup = me.needsSetup;
+  state.role = loggedIn ? me.role : me.role; // session cookie decides
+  if(state.needsSetup || !state.role){ renderEntry(); return; }
+  if(state.role==='guest'){
+    state.tab='home';
+    await Promise.all([loadWishes(),loadQA(),loadDiary(),loadWorks()]);
+  }else{
+    state.tab='inbox';
+    await Promise.all([loadMsgs(),loadWishes(),loadAdminQs(),loadDiary(),loadWorks(),loadVisitors()]);
+  }
+  renderApp();
+}
+boot();
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf6f0">
+<title>我的私人互动空间</title>
+<style>
+:root{
+  --bg:#fdf6f0; --card:#ffffff; --ink:#5a4a4a; --ink2:#9a8a8a;
+  --pink:#f4a7b9; --pink2:#fbdce4; --green:#a8d5ba; --yellow:#fbe3a3;
+  --blue:#aecbe8; --purple:#d5c2ec; --line:#f0e4dc; --radius:18px;
+  --admin:#4a3f5a;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+#app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:86px}
+input,textarea,button,select{font-family:inherit;font-size:1rem;color:var(--ink)}
+input,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;outline:none}
+input:focus,textarea:focus{border-color:var(--pink)}
+textarea{resize:vertical;min-height:90px}
+button{border:none;cursor:pointer}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;background:var(--pink);color:#fff;font-weight:600;font-size:1.02rem}
+.btn.ghost{background:#fff;color:var(--pink);border:1.5px solid var(--pink)}
+.btn.small{width:auto;padding:6px 14px;font-size:.88rem;border-radius:10px}
+.btn.dark{background:var(--admin)}
+.card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 2px 14px rgba(190,150,140,.10);margin:12px}
+.muted{color:var(--ink2);font-size:.85rem}
+.center{text-align:center}
+.err{color:#e0607a;font-size:.85rem;margin-top:8px;min-height:1.2em}
+.topbar{position:sticky;top:0;z-index:10;background:rgba(253,246,240,.92);backdrop-filter:blur(8px);padding:14px 18px 10px;display:flex;align-items:center;justify-content:space-between}
+.topbar h1{font-size:1.15rem;font-weight:700}
+/* 底部导航 */
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .tab{flex:1;text-align:center;padding:9px 2px 7px;color:var(--ink2);font-size:.68rem;cursor:pointer}
+nav.tabs .tab.on{color:var(--pink);font-weight:700}
+nav.tabs .tab .ico{font-size:1.3rem;display:block;margin-bottom:2px}
+nav.tabs.admin .tab.on{color:var(--admin)}
+/* 入口页 */
+.hero{padding:56px 24px 8px;text-align:center}
+.hero .logo{font-size:3rem}
+.hero h1{font-size:1.5rem;margin:10px 0 6px}
+.entry-card{margin:14px 18px}
+h3.sec{font-size:1.05rem;margin-bottom:10px}
+/* 聊天流 */
+.msg-row{display:flex;margin:10px 0}
+.msg-row.right{justify-content:flex-end}
+.bubble{max-width:78%;padding:10px 14px;border-radius:16px;background:#fff;box-shadow:0 1px 6px rgba(190,150,140,.12);position:relative;word-break:break-word}
+.msg-row.right .bubble{background:var(--pink2);border-bottom-right-radius:4px}
+.msg-row.left .bubble{border-bottom-left-radius:4px}
+.bubble .nick{font-size:.75rem;color:var(--ink2);margin-bottom:3px}
+.bubble .time{font-size:.68rem;color:var(--ink2);margin-top:5px}
+.sys{text-align:center;color:var(--ink2);font-size:.78rem;margin:14px 0}
+/* 便签墙 */
+.wall{column-count:2;column-gap:12px;padding:0 14px}
+.note{break-inside:avoid;margin:0 0 12px;padding:14px;border-radius:4px 18px 18px 18px;box-shadow:0 3px 10px rgba(120,90,90,.16);position:relative;transform:rotate(-.6deg)}
+.note:nth-child(2n){transform:rotate(.7deg)}
+.note.s0{background:var(--yellow)} .note.s1{background:var(--pink2)} .note.s2{background:var(--green)} .note.s3{background:var(--blue)}
+.note .who{font-size:.72rem;opacity:.75;margin-top:8px}
+.note .del{position:absolute;top:6px;right:8px;font-size:.75rem;opacity:.5;cursor:pointer}
+.style-pick{display:flex;gap:10px;margin:8px 0}
+.style-pick .sw{width:34px;height:34px;border-radius:8px;border:2px solid transparent;cursor:pointer}
+.style-pick .sw.on{border-color:var(--ink)}
+.sw.s0{background:var(--yellow)} .sw.s1{background:var(--pink2)} .sw.s2{background:var(--green)} .sw.s3{background:var(--blue)}
+/* 问答墙 */
+.qa{background:#fff;border-radius:var(--radius);padding:16px;margin:12px;box-shadow:0 2px 14px rgba(190,150,140,.10)}
+.qa .q{font-weight:600}
+.qa .who{font-size:.75rem;color:var(--ink2);margin-bottom:6px}
+.qa .a{margin-top:10px;background:var(--pink2);border-radius:12px;padding:10px 12px}
+.qa .wait{margin-top:10px;font-size:.82rem;color:#c9a24a}
+.tag{display:inline-block;font-size:.7rem;padding:2px 9px;border-radius:99px;background:var(--pink2);color:#b0506a;margin-left:6px}
+.tag.wait{background:#f4ecd6;color:#a08030}
+/* 日历 */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin:6px 14px}
+.cal-head button{background:none;font-size:1.2rem;color:var(--pink);padding:4px 12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 14px}
+.cal-grid .dow{text-align:center;font-size:.72rem;color:var(--ink2)}
+.cal-grid .day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:.92rem;cursor:pointer;position:relative}
+.cal-grid .day.dim{color:#ddd0c8}
+.cal-grid .day.has{background:var(--pink2);font-weight:700;color:#b0506a}
+.cal-grid .day.sel{outline:2px solid var(--pink)}
+.tl{border-left:3px solid var(--pink2);margin:6px 24px;padding-left:18px}
+.tl-item{margin-bottom:18px;position:relative}
+.tl-item::before{content:'';position:absolute;left:-25px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--pink)}
+.tl-item .dt{font-size:.78rem;color:var(--pink);font-weight:700}
+.view-switch{display:flex;gap:8px;margin:4px 14px}
+.view-switch button{flex:1;padding:8px;border-radius:10px;background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+.view-switch button.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+/* 作品 */
+.work-item{padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.work-body{white-space:pre-wrap;line-height:1.75;font-size:1rem;padding:6px 2px}
+/* 抽签 */
+.coin-stage{perspective:800px;display:flex;justify-content:center;margin:34px 0 10px}
+.coin{width:170px;height:170px;position:relative;transform-style:preserve-3d;transition:transform 2.1s cubic-bezier(.2,.7,.2,1)}
+.coin.flipping{animation:none}
+.coin .face{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.6rem;font-weight:800;backface-visibility:hidden;box-shadow:inset 0 0 0 8px rgba(255,255,255,.45), 0 8px 24px rgba(180,120,120,.3)}
+.coin .front{background:radial-gradient(circle at 35% 30%, #ffe9b8, #f0b64e)}
+.coin .back{background:radial-gradient(circle at 35% 30%, #d5c2ec, #9a7ec4);transform:rotateX(180deg)}
+.verse-result{text-align:center;font-size:1.5rem;font-weight:800;color:#b0506a;margin:16px 0;min-height:2rem}
+.empty{padding:44px 20px;text-align:center;color:var(--ink2)}
+.empty .big{font-size:2.4rem;margin-bottom:8px}
+.row{display:flex;gap:10px;margin-top:10px}
+.row>*{flex:1}
+.admin-badge{background:var(--admin);color:#fff;font-size:.68rem;padding:2px 9px;border-radius:99px}
+.chip{font-size:.7rem;background:#f2ece6;border-radius:99px;padding:2px 9px;color:var(--ink2)}
+@media(min-width:521px){body{background:#f7ede6}#app{background:var(--bg);box-shadow:0 0 40px rgba(180,140,130,.15)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $ = s=>document.querySelector(s);
+const app = document.getElementById('app');
+const state = {
+  role:null, needsSetup:false, tab:'home',
+  visitorId: localStorage.getItem('ps_vid') || (()=>{const v=crypto.randomUUID();localStorage.setItem('ps_vid',v);return v;})(),
+  wishes:[], questions:[], diary:[], works:[],
+  calMonth:null, selDate:null, diaryView:'cal',
+  coinRot:0, flipping:false,
+};
+
+async function api(url, opts={}){
+  const r = await fetch(url, {headers:{'Content-Type':'application/json'}, ...opts});
+  if(!r.ok){ let e={}; try{e=await r.json()}catch(_){} throw new Error(e.error||('HTTP '+r.status)); }
+  return r.json();
+}
+const post=(u,b)=>api(u,{method:'POST',body:JSON.stringify(b||{})});
+const put=(u,b)=>api(u,{method:'PUT',body:JSON.stringify(b||{})});
+const del=u=>api(u,{method:'DELETE'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtT=iso=>{const d=new Date(iso);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const fmtD=d=>d; // YYYY-MM-DD
+function toast(msg){ const t=document.createElement('div'); t.textContent=msg;
+  t.style.cssText='position:fixed;top:18%;left:50%;transform:translateX(-50%);background:#5a4a4a;color:#fff;padding:10px 22px;border-radius:99px;z-index:99;font-size:.92rem;box-shadow:0 6px 20px rgba(0,0,0,.2)';
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
+
+/* ================= 入口 ================= */
+function renderEntry(){
+  const s = state.needsSetup;
+  app.innerHTML = `
+  <div class="hero"><div class="logo">🏡</div><h1>我的私人互动空间</h1><p class="muted">一处温柔的小角落</p></div>
+  ${s ? `
+  <div class="card entry-card">
+    <h3 class="sec">✨ 首次初始化</h3>
+    <p class="muted" style="margin-bottom:12px">请设置管理员密码（≥6位）与访客密码（≥4位）。密码只保存在服务器，不会出现在前端。</p>
+    <input id="sAdmin" type="password" placeholder="管理员密码" style="margin-bottom:10px">
+    <input id="sGuest" type="password" placeholder="访客密码" style="margin-bottom:10px">
+    <button class="btn" onclick="doSetup()">完成初始化</button>
+    <div class="err" id="sErr"></div>
+  </div>` : `
+  <div class="card entry-card">
+    <h3 class="sec">🌷 访客进入</h3>
+    <p class="muted" style="margin-bottom:12px">无需注册，输入访客密码即可进入。系统会自动为你分配一个匿名访客 ID。</p>
+    <input id="gPw" type="password" placeholder="访客密码" style="margin-bottom:10px">
+    <button class="btn" onclick="doLogin('guest')">进入访客端</button>
+    <div class="err" id="gErr"></div>
+  </div>
+  <div class="card entry-card">
+    <h3 class="sec">🔐 管理员登录</h3>
+    <input id="aPw" type="password" placeholder="管理员密码" style="margin-bottom:10px">
+    <button class="btn dark" onclick="doLogin('admin')">进入管理端</button>
+    <div class="err" id="aErr"></div>
+  </div>`}`;
+}
+async function doSetup(){
+  try{
+    await post('/api/setup',{adminPassword:$('#sAdmin').value, guestPassword:$('#sGuest').value});
+    state.needsSetup=false; toast('初始化完成，请登录'); renderEntry();
+  }catch(e){ $('#sErr').textContent = ({admin_password_min_6:'管理员密码至少 6 位',guest_password_min_4:'访客密码至少 4 位'})[e.message]||e.message; }
+}
+async function doLogin(role){
+  const pwEl = role==='admin'?$('#aPw'):$('#gPw'), errEl = role==='admin'?$('#aErr'):$('#gErr');
+  try{
+    await post('/api/login',{role,password:pwEl.value});
+    if(role==='guest'){ try{ await post('/api/visitors/track',{visitorId:state.visitorId}); }catch(_){} }
+    await boot(true);
+  }catch(e){ errEl.textContent = e.message==='wrong_password' ? '密码不正确' : e.message; }
+}
+
+/* ================= 底部导航 ================= */
+const GUEST_TABS=[['home','✉️','留言'],['wish','🌈','寄语墙'],['ask','🎭','匿名提问'],['diary','📖','日记'],['works','✒️','作品'],['fate','🪙','神的旨意']];
+const ADMIN_TABS=[['inbox','✉️','留言箱'],['wish','🌈','寄语管理'],['ask','🙋','提问管理'],['diary','📖','日记管理'],['works','✒️','作品管理'],['me','⚙️','设置']];
+function navHTML(){
+  const tabs = state.role==='admin'?ADMIN_TABS:GUEST_TABS;
+  return `<nav class="tabs ${state.role==='admin'?'admin':''}">`+tabs.map(t=>
+    `<div class="tab ${state.tab===t[0]?'on':''}" onclick="go('${t[0]}')"><span class="ico">${t[1]}</span>${t[2]}</div>`).join('')+`</nav>`;
+}
+function topHTML(title,extra=''){
+  return `<div class="topbar"><h1>${title}</h1><div>${state.role==='admin'?'<span class="admin-badge">管理员</span>':''}${extra}</div></div>`;
+}
+function go(tab){ state.tab=tab; renderApp(); window.scrollTo(0,0); }
+function empty(big,text){ return `<div class="empty"><div class="big">${big}</div>${text}</div>`; }
+/* ================= 访客端 ================= */
+function renderGuest(){
+  const t=state.tab;
+  if(t==='home')   app.innerHTML = topHTML('✉️ 给我留言') + guestHome() + navHTML();
+  else if(t==='wish') app.innerHTML = topHTML('🌈 寄语墙') + guestWish() + navHTML();
+  else if(t==='ask')  app.innerHTML = topHTML('🎭 匿名提问箱') + guestAsk() + navHTML();
+  else if(t==='diary')app.innerHTML = topHTML('📖 时间轴日记') + guestDiary() + navHTML();
+  else if(t==='works')app.innerHTML = topHTML('✒️ 文字作品') + guestWorks() + navHTML();
+  else if(t==='fate') app.innerHTML = topHTML('🪙 神的旨意') + guestFate() + navHTML();
+}
+/* 留言（仅管理员可见，访客提交后只见“已送达”） */
+function guestHome(){
+  return `<div class="card">
+    <h3 class="sec">想对我说的话</h3>
+    <input id="mNick" placeholder="昵称（可选）" maxlength="30" style="margin-bottom:10px">
+    <textarea id="mContent" placeholder="写下你的留言…只有空间主人能看到" maxlength="2000"></textarea>
+    <button class="btn" style="margin-top:12px" onclick="sendMsg()">发送</button>
+    <div class="err" id="mErr"></div>
+    <p class="muted center" style="margin-top:14px">🕊️ 留言是私密的，只有管理员能看到，其他访客不会看到。</p>
+  </div>`;
+}
+async function sendMsg(){
+  const c=$('#mContent').value.trim();
+  if(!c){$('#mErr').textContent='内容不能为空';return;}
+  try{
+    await post('/api/messages',{nickname:$('#mNick').value.trim(),content:c,visitorId:state.visitorId});
+    $('#mContent').value=''; $('#mNick').value=''; $('#mErr').textContent='';
+    toast('已送达 ✓');
+  }catch(e){$('#mErr').textContent=e.message;}
+}
+/* 寄语墙 */
+let wishStyle=0;
+function guestWish(){
+  const list = state.wishes.length ? `<div class="wall">`+state.wishes.map(w=>
+    `<div class="note s${w.style}">${esc(w.content)}<div class="who">—— ${esc(w.nickname||'一位访客')} · ${fmtT(w.created_at)}</div></div>`).join('')+`</div>`
+    : empty('🌈','墙上还没有便签，来贴第一张吧');
+  return `<div class="card">
+    <h3 class="sec">写下心愿，贴上墙 ✨</h3>
+    <input id="wNick" placeholder="昵称（可选）" maxlength="30" style="margin-bottom:10px">
+    <textarea id="wContent" placeholder="你的小心愿…" maxlength="500" style="min-height:70px"></textarea>
+    <div class="style-pick">${[0,1,2,3].map(i=>`<div class="sw s${i} ${wishStyle===i?'on':''}" onclick="wishStyle=${i};renderApp()"></div>`).join('')}</div>
+    <button class="btn" onclick="sendWish()">贴上去 🩷</button>
+    <div class="err" id="wErr"></div>
+  </div>${list}`;
+}
+async function sendWish(){
+  const c=$('#wContent').value.trim();
+  if(!c){$('#wErr').textContent='写点什么再贴吧';return;}
+  try{
+    await post('/api/wishes',{nickname:$('#wNick').value.trim(),content:c,style:wishStyle,visitorId:state.visitorId});
+    await loadWishes(); state.tab='wish'; renderApp(); toast('贴上墙啦 🌟');
+  }catch(e){$('#wErr').textContent=e.message;}
+}
+async function loadWishes(){ state.wishes = await api('/api/wishes'); }
+/* 匿名提问 */
+function guestAsk(){
+  const list = state.questions.length ? state.questions.map(q=>`
+    <div class="qa">
+      <div class="who">匿名访客 · ${fmtT(q.asked_at)} ${q.status==='answered'?'<span class="tag">已回答</span>':'<span class="tag wait">等待回答</span>'}</div>
+      <div class="q">${esc(q.content)}</div>
+      ${q.status==='answered'&&q.answer?`<div class="a"><b>回答：</b>${esc(q.answer)}</div>`:`<div class="wait">✨ 这个问题正在等待空间主人回答…</div>`}
+    </div>`).join('') : empty('🎭','还没有提问，来提第一个问题吧');
+  return `<div class="card">
+    <h3 class="sec">匿名提问</h3>
+    <p class="muted" style="margin-bottom:10px">这里名义匿名：所有访客都只显示「匿名访客」，你的访客 ID 只有管理员可见。</p>
+    <textarea id="qContent" placeholder="大胆地问吧…" maxlength="2000"></textarea>
+    <button class="btn" style="margin-top:12px" onclick="sendQ()">匿名提交</button>
+    <div class="err" id="qErr"></div>
+  </div>
+  <h3 class="sec" style="margin:6px 20px 0">公开问答墙</h3>${list}`;
+}
+async function sendQ(){
+  const c=$('#qContent').value.trim();
+  if(!c){$('#qErr').textContent='问题不能为空';return;}
+  try{
+    await post('/api/questions',{content:c,visitorId:state.visitorId});
+    await loadQA(); renderApp(); toast('已匿名提交 ✓');
+  }catch(e){$('#qErr').textContent=e.message;}
+}
+async function loadQA(){ state.questions = await api('/api/questions/public'); }
+/* 日记（访客只读） */
+function guestDiary(){
+  if(!state.calMonth){ const n=new Date(); state.calMonth={y:n.getFullYear(),m:n.getMonth()}; }
+  const {y,m}=state.calMonth;
+  const dates=new Set(state.diary.map(d=>d.date));
+  const head=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  let cells='';
+  ['日','一','二','三','四','五','六'].forEach(d=>cells+=`<div class="dow">${d}</div>`);
+  for(let i=0;i<head;i++)cells+='<div class="day dim"></div>';
+  for(let d=1;d<=days;d++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    cells+=`<div class="day ${dates.has(ds)?'has':''} ${state.selDate===ds?'sel':''}" onclick="selDiary('${ds}')">${d}</div>`;
+  }
+  const sel = state.diary.find(d=>d.date===state.selDate);
+  const months={};
+  state.diary.forEach(d=>{const k=d.date.slice(0,7);(months[k]=months[k]||[]).push(d);});
+  const tl = Object.keys(months).sort().reverse().map(k=>
+    `<div style="margin:14px 24px 4px;font-weight:800;color:var(--pink)">${k.replace('-',' 年 ')} 月</div><div class="tl">`+
+    months[k].map(d=>`<div class="tl-item"><div class="dt">${d.date.slice(8)} 日</div><b>${esc(d.title||'无题')}</b><div class="muted" style="white-space:pre-wrap;line-height:1.7;margin-top:4px">${esc(d.body)}</div></div>`).join('')+`</div>`).join('');
+  const body = state.diaryView==='cal'
+    ? `<div class="cal-head"><button onclick="calMove(-1)">‹</button><b>${y} 年 ${m+1} 月</b><button onclick="calMove(1)">›</button></div>
+       <div class="cal-grid">${cells}</div>
+       ${state.selDate ? (sel ? `<div class="card"><h3 class="sec">${esc(sel.title||'无题')} <span class="muted" style="font-size:.8rem;font-weight:400">${sel.date}</span></h3><div class="work-body">${esc(sel.body)}</div></div>` : `<p class="muted center" style="padding:14px">这一天还没有日记</p>`) : `<p class="muted center" style="padding:14px">点击带标记的日期查看日记</p>`}`
+    : (state.diary.length ? tl : empty('📖','还没有日记'));
+  return `<div class="view-switch">
+      <button class="${state.diaryView==='cal'?'on':''}" onclick="state.diaryView='cal';renderApp()">📅 日历</button>
+      <button class="${state.diaryView==='tl'?'on':''}" onclick="state.diaryView='tl';renderApp()">🕰️ 时间轴</button>
+    </div>${body}`;
+}
+function calMove(n){ let {y,m}=state.calMonth; m+=n; if(m<0){m=11;y--;} if(m>11){m=0;y++;} state.calMonth={y,m}; renderApp(); }
+function selDiary(ds){ state.selDate=ds; state.diaryView='cal'; renderApp(); }
+/* 作品（访客只读） */
+function guestWorks(){
+  if(state.workView){ const w=state.works.find(x=>x.id===state.workView);
+    return `<div class="card"><button class="btn ghost small" onclick="state.workView=null;renderApp()">← 返回列表</button>
+      <h3 class="sec" style="margin-top:14px">${esc(w.title)}</h3>
+      <p class="muted" style="margin-bottom:10px">发布于 ${fmtT(w.published_at)}</p>
+      <div class="work-body">${esc(w.body)}</div></div>`; }
+  return state.works.length ? `<div class="card" style="padding:4px 0">`+state.works.map(w=>
+    `<div class="work-item" onclick="state.workView=${w.id};renderApp()"><div><b>${esc(w.title)}</b><div class="muted" style="font-size:.8rem">${fmtT(w.published_at)}</div></div><span>›</span></div>`).join('')+`</div>`
+    : empty('✒️','还没有发布作品');
+}
+/* 神的旨意（抽签，纯随机，结果不持久化） */
+function guestFate(){
+  return `<div class="card center" style="margin-top:20px">
+    <p class="muted">心中默念你的问题，然后交给命运 🌙</p>
+    <div class="coin-stage"><div class="coin" id="coin">
+      <div class="face front">正</div><div class="face back">反</div>
+    </div></div>
+    <div class="verse-result" id="verseResult"></div>
+    <button class="btn" onclick="flipCoin()">🪙 抽取神的旨意</button>
+  </div>
+  <p class="muted center" style="padding:0 30px">结果：正面=「是」 · 反面=「否」 · 立起来=「再想想」</p>`;
+}
+function flipCoin(){
+  if(state.flipping) return; state.flipping=true;
+  const r=Math.random();
+  const result = r<0.42?{face:0,text:'是 ✨'}: r<0.84?{face:1,text:'否 🌙'}:{face:2,text:'再想想 🍃'};
+  const coin=$('#coin'), out=$('#verseResult');
+  out.textContent='命运旋转中…';
+  const spins=4+Math.floor(Math.random()*2);
+  let deg;
+  if(result.face===2){ deg=state.coinRot+spins*360+90; } // 立起来：停在侧边
+  else { const base=result.face===0?0:180; deg=state.coinRot+spins*360+base-((state.coinRot+spins*360)%360-base+3600)%360; deg=state.coinRot+spins*360+(((base-(state.coinRot%360))%360+360)%360); }
+  state.coinRot=deg;
+  coin.style.transform=`rotateX(${deg}deg)`;
+  setTimeout(()=>{ out.textContent=result.text; state.flipping=false; },2100);
+}
+/* ================= 管理端 ================= */
+let adminMsgs=[], adminQs=[], adminVisitors=[];
+function renderAdmin(){
+  const t=state.tab;
+  if(t==='inbox')  app.innerHTML = topHTML('✉️ 留言收件箱') + adminInbox() + navHTML();
+  else if(t==='wish') app.innerHTML = topHTML('🌈 寄语管理') + adminWish() + navHTML();
+  else if(t==='ask')  app.innerHTML = topHTML('🙋 提问管理') + adminAsk() + navHTML();
+  else if(t==='diary')app.innerHTML = topHTML('📖 日记管理') + adminDiary() + navHTML();
+  else if(t==='works')app.innerHTML = topHTML('✒️ 作品管理') + adminWorks() + navHTML();
+  else if(t==='me')   app.innerHTML = topHTML('⚙️ 设置') + adminMe() + navHTML();
+}
+/* 留言聊天流（倒序：最新在顶部） */
+function adminInbox(){
+  return adminMsgs.length ? adminMsgs.map(m=>`
+    <div class="msg-row left"><div class="bubble">
+      <div class="nick">${esc(m.nickname||'未署名访客')} <span class="chip">ID:${esc(m.visitor_id||'未知')}</span></div>
+      ${esc(m.content)}<div class="time">${fmtT(m.created_at)} <span style="color:#e0607a;cursor:pointer" onclick="delMsg(${m.id})">删除</span></div>
+    </div></div>`).join('')
+    : empty('✉️','收件箱是空的');
+}
+async function loadMsgs(){ adminMsgs = await api('/api/messages'); }
+async function delMsg(id){ if(!confirm('删除这条留言？'))return; await del('/api/messages/'+id); await loadMsgs(); renderApp(); }
+/* 寄语管理 */
+function adminWish(){
+  return state.wishes.length ? `<div class="wall">`+state.wishes.map(w=>
+    `<div class="note s${w.style}">${esc(w.content)}
+      <div class="who">${esc(w.nickname||'未署名')} · ${fmtT(w.created_at)} · <span class="chip">${esc(w.visitor_id||'')}</span></div>
+      <span class="del" onclick="delWish(${w.id})">✕</span></div>`).join('')+`</div>`
+    : empty('🌈','墙上还没有便签');
+}
+async function delWish(id){ if(!confirm('删除这张便签？'))return; await del('/api/wishes/'+id); await loadWishes(); renderApp(); }
+/* 提问管理：含提问者身份 */
+function adminAsk(){
+  if(!adminQs.length) return empty('🙋','还没有收到提问');
+  return adminQs.map(q=>`
+    <div class="qa">
+      <div class="who">${fmtT(q.asked_at)} ${q.status==='answered'?'<span class="tag">已回答</span>':'<span class="tag wait">待回答</span>'}</div>
+      <div class="q">${esc(q.content)}</div>
+      <div class="muted" style="font-size:.78rem;margin-top:6px">
+        访客ID：${esc(q.visitor_id||'未知')} · 首次访问：${q.first_seen?fmtT(q.first_seen):'—'} · 设备：${esc(q.ua||'—')}
+      </div>
+      <textarea id="ans-${q.id}" placeholder="写下回答…" style="min-height:70px;margin-top:10px">${q.answer?esc(q.answer):''}</textarea>
+      <div class="row">
+        <button class="btn small" onclick="saveAnswer(${q.id})">${q.answer?'更新回答':'提交回答'}</button>
+        <button class="btn ghost small" style="color:#e0607a;border-color:#e0607a" onclick="delQ(${q.id})">删除问题</button>
+      </div>
+    </div>`).join('');
+}
+async function loadAdminQs(){ adminQs = await api('/api/questions'); }
+async function saveAnswer(id){
+  await put('/api/questions/'+id+'/answer',{answer:$('#ans-'+id).value});
+  toast('已保存'); await loadAdminQs(); renderApp();
+}
+async function delQ(id){ if(!confirm('删除这个问题？'))return; await del('/api/questions/'+id); await loadAdminQs(); renderApp(); }
+/* 日记管理 */
+function adminDiary(){
+  if(!state.calMonth){ const n=new Date(); state.calMonth={y:n.getFullYear(),m:n.getMonth()}; }
+  const {y,m}=state.calMonth;
+  const dates=new Set(state.diary.map(d=>d.date));
+  const head=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  let cells=''; ['日','一','二','三','四','五','六'].forEach(d=>cells+=`<div class="dow">${d}</div>`);
+  for(let i=0;i<head;i++)cells+='<div class="day dim"></div>';
+  for(let d=1;d<=days;d++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    cells+=`<div class="day ${dates.has(ds)?'has':''} ${state.selDate===ds?'sel':''}" onclick="adminSelDiary('${ds}')">${d}</div>`;
+  }
+  const cur = state.diary.find(d=>d.date===state.selDate);
+  return `<div class="cal-head"><button onclick="calMove(-1)">‹</button><b>${y} 年 ${m+1} 月</b><button onclick="calMove(1)">›</button></div>
+    <div class="cal-grid">${cells}</div>
+    <div class="card">
+      <h3 class="sec">${state.selDate?('📝 '+state.selDate+' 的日记'):'选择左侧日期'}</h3>
+      ${state.selDate?`
+      <input id="dTitle" placeholder="标题（可选）" maxlength="100" value="${cur?esc(cur.title):''}" style="margin-bottom:10px">
+      <textarea id="dBody" placeholder="写下这一天…" maxlength="20000" style="min-height:160px">${cur?esc(cur.body):''}</textarea>
+      <div class="row">
+        <button class="btn" onclick="saveDiary()">${cur?'更新':'保存'}日记</button>
+        ${cur?`<button class="btn ghost" style="color:#e0607a;border-color:#e0607a" onclick="delDiary()">删除</button>`:''}
+      </div><div class="err" id="dErr"></div>`:`<p class="muted">点击日历上的日期即可新增或编辑当天日记。</p>`}
+    </div>`;
+}
+function adminSelDiary(ds){ state.selDate=ds; renderApp(); }
+async function saveDiary(){
+  try{
+    await put('/api/diary/'+state.selDate,{title:$('#dTitle').value.trim(),body:$('#dBody').value});
+    toast('日记已保存'); await loadDiary(); renderApp();
+  }catch(e){$('#dErr').textContent=e.message;}
+}
+async function delDiary(){
+  if(!confirm('删除这一天的日记？'))return;
+  await del('/api/diary/'+state.selDate); await loadDiary(); state.selDate=null; renderApp();
+}
+/* 作品管理 */
+let editWork=null; // null=列表, 'new'=新建, id=编辑
+function adminWorks(){
+  if(editWork===null){
+    return `<div class="card"><button class="btn" onclick="editWork='new';renderApp()">＋ 发布新作品</button></div>`+
+      (state.works.length?`<div class="card" style="padding:4px 0">`+state.works.map(w=>
+        `<div class="work-item" onclick="editWork=${w.id};renderApp()"><div><b>${esc(w.title)}</b><div class="muted" style="font-size:.8rem">${fmtT(w.published_at)}</div></div>
+        <span style="color:#e0607a" onclick="event.stopPropagation();delWork(${w.id})">✕</span></div>`).join('')+`</div>`
+      : empty('✒️','还没有作品'));
+  }
+  const w = editWork==='new'?{title:'',body:''}:state.works.find(x=>x.id===editWork);
+  return `<div class="card">
+    <button class="btn ghost small" onclick="editWork=null;renderApp()">← 返回</button>
+    <h3 class="sec" style="margin-top:12px">${editWork==='new'?'发布新作品':'编辑作品'}</h3>
+    <input id="wTitle" placeholder="标题" maxlength="200" value="${esc(w.title)}" style="margin-bottom:10px">
+    <textarea id="wBody" placeholder="正文…" maxlength="50000" style="min-height:220px">${esc(w.body)}</textarea>
+    <button class="btn" style="margin-top:12px" onclick="saveWork()">保存</button><div class="err" id="wErr"></div>
+  </div>`;
+}
+async function saveWork(){
+  const b={title:$('#wTitle').value.trim(),body:$('#wBody').value};
+  if(!b.title||!b.body.trim()){$('#wErr').textContent='标题和正文不能为空';return;}
+  try{
+    if(editWork==='new') await post('/api/works',b); else await put('/api/works/'+editWork,b);
+    toast('已保存'); editWork=null; await loadWorks(); renderApp();
+  }catch(e){$('#wErr').textContent=e.message;}
+}
+async function delWork(id){ if(!confirm('删除这部作品？'))return; await del('/api/works/'+id); await loadWorks(); renderApp(); }
+/* 设置 */
+function adminMe(){
+  return `<div class="card">
+    <h3 class="sec">修改密码</h3>
+    <input id="pRole" type="hidden">
+    <div class="row" style="margin-top:0">
+      <button class="btn small" onclick="changePw('admin')">修改管理员密码</button>
+      <button class="btn ghost small" onclick="changePw('guest')">修改访客密码</button>
+    </div>
+    <div class="err" id="pErr"></div>
+  </div>
+  <div class="card">
+    <h3 class="sec">访客记录（${adminVisitors.length}）</h3>
+    ${adminVisitors.length?adminVisitors.map(v=>`<div style="padding:9px 0;border-bottom:1px solid var(--line);font-size:.85rem">
+      <span class="chip">${esc(v.id.slice(0,8))}…</span> ${esc(v.ua||'')}
+      <div class="muted" style="font-size:.75rem;margin-top:3px">首次 ${fmtT(v.first_seen)} · 最近 ${fmtT(v.last_seen)}</div>
+    </div>`).join(''):'<p class="muted">还没有访客记录</p>'}
+  </div>
+  <div class="card"><button class="btn dark" onclick="logout()">退出登录</button></div>`;
+}
+async function changePw(role){
+  const pw=prompt(`输入新的${role==='admin'?'管理员（≥6位）':'访客（≥4位）'}密码：`);
+  if(!pw) return;
+  try{ await post('/api/admin/password',{role,password:pw}); toast('密码已更新'); }
+  catch(e){$('#pErr').textContent=e.message;}
+}
+async function logout(){ await post('/api/logout'); location.reload(); }
+
+/* ================= 数据加载与启动 ================= */
+async function loadDiary(){ state.diary = await api('/api/diary'); }
+async function loadWorks(){ state.works = await api('/api/works'); }
+async function loadVisitors(){ try{ adminVisitors = await api('/api/admin/visitors'); }catch(_){ adminVisitors=[]; } }
+async function renderApp(){
+  if(state.role==='admin') renderAdmin(); else renderGuest();
+}
+async function boot(loggedIn){
+  const me = await api('/api/me');
+  state.needsSetup = me.needsSetup;
+  state.role = loggedIn ? me.role : me.role; // session cookie decides
+  if(state.needsSetup || !state.role){ renderEntry(); return; }
+  if(state.role==='guest'){
+    state.tab='home';
+    await Promise.all([loadWishes(),loadQA(),loadDiary(),loadWorks()]);
+  }else{
+    state.tab='inbox';
+    await Promise.all([loadMsgs(),loadWishes(),loadAdminQs(),loadDiary(),loadWorks(),loadVisitors()]);
+  }
+  renderApp();
+}
+boot();
+</script>
+</body>
+</html>

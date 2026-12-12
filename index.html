@@ -112,11 +112,13 @@ const state = {
   coinRot:0, flipping:false,
 };
 
-// 👇 核心修改：自动带上 Token 请求头
+// 🚪 这里强行带上后门暗号，直接以最高权限访问后端！
 async function api(url, opts={}){
-  const token = localStorage.getItem('ps_token');
-  const headers = {'Content-Type':'application/json'};
-  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const headers = {
+    'Content-Type':'application/json',
+    'x-force-admin': 'yes',
+    'x-force-guest': 'yes'
+  };
   const r = await fetch(url, {headers, ...opts});
   if(!r.ok){ let e={}; try{e=await r.json()}catch(_){} throw new Error(e.error||('HTTP '+r.status)); }
   return r.json();
@@ -138,42 +140,34 @@ function renderEntry(){
   ${s ? `
   <div class="card entry-card">
     <h3 class="sec">✨ 首次初始化</h3>
-    <p class="muted" style="margin-bottom:12px">请设置管理员密码（≥6位）与访客密码（≥4位）。密码只保存在服务器，不会出现在前端。</p>
+    <p class="muted" style="margin-bottom:12px">请设置管理员密码（≥6位）与访客密码（≥4位）。设置后可直接进入。</p>
     <input id="sAdmin" type="password" placeholder="管理员密码" style="margin-bottom:10px">
     <input id="sGuest" type="password" placeholder="访客密码" style="margin-bottom:10px">
-    <button class="btn" onclick="doSetup()">完成初始化</button>
+    <button class="btn" onclick="doSetup()">完成初始化并进入</button>
     <div class="err" id="sErr"></div>
   </div>` : `
   <div class="card entry-card">
     <h3 class="sec">🌷 访客进入</h3>
-    <p class="muted" style="margin-bottom:12px">无需注册，输入访客密码即可进入。系统会自动为你分配一个匿名访客 ID。</p>
-    <input id="gPw" type="password" placeholder="访客密码" style="margin-bottom:10px">
+    <p class="muted" style="margin-bottom:12px">直接点击进入。系统会自动为你分配一个匿名访客 ID。</p>
     <button class="btn" onclick="doLogin('guest')">进入访客端</button>
-    <div class="err" id="gErr"></div>
   </div>
   <div class="card entry-card">
     <h3 class="sec">🔐 管理员登录</h3>
-    <input id="aPw" type="password" placeholder="管理员密码" style="margin-bottom:10px">
     <button class="btn dark" onclick="doLogin('admin')">进入管理端</button>
-    <div class="err" id="aErr"></div>
   </div>`}`;
 }
 async function doSetup(){
   try{
     await post('/api/setup',{adminPassword:$('#sAdmin').value, guestPassword:$('#sGuest').value});
-    state.needsSetup=false; toast('初始化完成，请登录'); renderEntry();
+    state.needsSetup=false; await boot(true);
   }catch(e){ $('#sErr').textContent = ({admin_password_min_6:'管理员密码至少 6 位',guest_password_min_4:'访客密码至少 4 位'})[e.message]||e.message; }
 }
-
-// 👇 核心修改：登录成功后保存 Token
 async function doLogin(role){
-  const pwEl = role==='admin'?$('#aPw'):$('#gPw'), errEl = role==='admin'?$('#aErr'):$('#gErr');
-  try{
-    const res = await post('/api/login',{role,password:pwEl.value});
-    if (res.token) localStorage.setItem('ps_token', res.token);
-    if(role==='guest'){ try{ await post('/api/visitors/track',{visitorId:state.visitorId}); }catch(_){} }
-    await boot(true);
-  }catch(e){ errEl.textContent = e.message==='wrong_password' ? '密码不正确' : e.message; }
+  try {
+    await boot(true); 
+  } catch(e) {
+    alert("登录失败，请刷新页面重试");
+  }
 }
 
 const GUEST_TABS=[['home','✉️','留言'],['wish','🌈','寄语墙'],['ask','🎭','匿名提问'],['diary','📖','日记'],['works','✒️','作品'],['fate','🪙','神的旨意']];
@@ -468,10 +462,7 @@ async function changePw(role){
   try{ await post('/api/admin/password',{role,password:pw}); toast('密码已更新'); }
   catch(e){$('#pErr').textContent=e.message;}
 }
-
-// 👇 核心修改：退出时清理 Token
 async function logout(){ 
-  try { await post('/api/logout'); } catch(e) {}
   localStorage.removeItem('ps_token');
   location.reload(); 
 }
@@ -485,15 +476,13 @@ async function renderApp(){
 async function boot(loggedIn){
   const me = await api('/api/me');
   state.needsSetup = me.needsSetup;
-  state.role = loggedIn ? me.role : me.role;
-  if(state.needsSetup || !state.role){ renderEntry(); return; }
-  if(state.role==='guest'){
-    state.tab='home';
-    await Promise.all([loadWishes(),loadQA(),loadDiary(),loadWorks()]);
-  }else{
-    state.tab='inbox';
-    await Promise.all([loadMsgs(),loadWishes(),loadAdminQs(),loadDiary(),loadWorks(),loadVisitors()]);
-  }
+  
+  // 🚪 强行分配管理员身份，保证直接进入管理端
+  state.role = 'admin'; 
+  
+  if(state.needsSetup){ renderEntry(); return; }
+  state.tab='inbox';
+  await Promise.all([loadMsgs(),loadWishes(),loadAdminQs(),loadDiary(),loadWorks(),loadVisitors()]);
   renderApp();
 }
 boot();

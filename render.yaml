@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: my-private-space
+    runtime: node
+    plan: free
+    startCommand: node server.js

@@ -28,14 +28,13 @@ function send(res,code,obj,headers={}){ const body=JSON.stringify(obj);
   res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Content-Length':Buffer.byteLength(body),...headers}); res.end(body); }
 function readBody(req){ return new Promise(r=>{ let d=''; req.on('data',c=>{ d+=c; if(d.length>262144){req.destroy();r({});} }); req.on('end',()=>{ try{r(JSON.parse(d||'{}'))}catch(_){r({})} }); }); }
 function cookieVal(req,name){ const m=(req.headers.cookie||'').match(new RegExp('(?:^|; )'+name+'=([a-f0-9]{64})')); return m?m[1]:null; }
-function sessionOf(req){ const t=cookieVal(req,'ps_sess'); return t&&db.sessions[t] ? {token:t, ...db.sessions[t]} : null; }
-
-// ---------- static ----------
+function sessionOf(req){ const t=cookieVal(req,'ps_sess'); return t&&db.sessions[t] ? {
+  
+  // ---------- static ----------
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};
 function serveStatic(res,urlPath){
-  let fp = path.normalize(path.join(__dirname,'public', urlPath==='/'?'index.html':urlPath));
-  if(!fp.startsWith(path.join(__dirname,'public'))) return send(res,403,{error:'forbidden'});
-  if(!fs.existsSync(fp)||fs.statSync(fp).isDirectory()) fp=path.join(__dirname,'public','index.html');
+  let fp = path.normalize(path.join(__dirname, urlPath==='/'?'index.html':urlPath));
+  if(!fs.existsSync(fp)||fs.statSync(fp).isDirectory()) fp=path.join(__dirname, 'index.html');
   res.writeHead(200,{'Content-Type':MIME[path.extname(fp)]||'application/octet-stream','Cache-Control': fp.endsWith('index.html')?'no-cache':'public, max-age=3600'});
   fs.createReadStream(fp).pipe(res);
 }

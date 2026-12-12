@@ -1,4 +1,3 @@
-
 const http = require('http');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -10,6 +9,9 @@ try {
   if (fs.existsSync(DB_FILE)) {
     const parsed = JSON.parse(fs.readFileSync(DB_FILE,'utf8'));
     db.config = parsed.config || {};
+    // 👇 这两行代码正确的位置在这里，强行把你之前搞错的密码抹掉
+    delete db.config.admin_hash; 
+    delete db.config.guest_hash; 
     db.sessions = parsed.sessions || {};
     db.visitors = parsed.visitors || {};
     db.messages = Array.isArray(parsed.messages) ? parsed.messages : [];
@@ -32,8 +34,6 @@ function uaSummary(ua){ if(!ua) return ''; const b=/Edg\//.test(ua)?'Edge':/Chro
 function now(){ return new Date().toISOString(); }
 function send(res,code,obj,headers={}){ const body=JSON.stringify(obj); res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Content-Length':Buffer.byteLength(body),...headers}); res.end(body); }
 function readBody(req){ return new Promise(r=>{ let d=''; req.on('data',c=>{ d+=c; if(d.length>262144){req.destroy();r({});} }); req.on('end',()=>{ try{r(JSON.parse(d||'{}'))}catch(_){r({})} }); }); }
-
-// 👇 这里就是刚刚加了防崩补丁的关键代码（修复了 req.headers 为空导致报错的问题）
 function cookieVal(req,name){ const m=((req.headers||{}).cookie||'').match(new RegExp('(?:^|; )'+name+'=([a-f0-9]{64})')); return m?m[1]:null; }
 function sessionOf(req){ const t=cookieVal(req,'ps_sess'); return t&&db.sessions[t] ? {token:t, ...db.sessions[t]} : null; }
 

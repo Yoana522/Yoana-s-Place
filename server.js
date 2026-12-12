@@ -31,7 +31,9 @@ function uaSummary(ua){ if(!ua) return ''; const b=/Edg\//.test(ua)?'Edge':/Chro
 function now(){ return new Date().toISOString(); }
 function send(res,code,obj,headers={}){ const body=JSON.stringify(obj); res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Content-Length':Buffer.byteLength(body),...headers}); res.end(body); }
 function readBody(req){ return new Promise(r=>{ let d=''; req.on('data',c=>{ d+=c; if(d.length>262144){req.destroy();r({});} }); req.on('end',()=>{ try{r(JSON.parse(d||'{}'))}catch(_){r({})} }); }); }
-function cookieVal(req,name){ const m=(req.headers.cookie||'').match(new RegExp('(?:^|; )'+name+'=([a-f0-9]{64})')); return m?m[1]:null; }
+
+// 👇 这里就是刚刚加了防崩补丁的关键代码（修复了 req.headers 为空导致报错的问题）
+function cookieVal(req,name){ const m=((req.headers||{}).cookie||'').match(new RegExp('(?:^|; )'+name+'=([a-f0-9]{64})')); return m?m[1]:null; }
 function sessionOf(req){ const t=cookieVal(req,'ps_sess'); return t&&db.sessions[t] ? {token:t, ...db.sessions[t]} : null; }
 
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.ico':'image/x-icon'};

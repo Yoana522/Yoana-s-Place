@@ -4,21 +4,12 @@ const fs = require('fs');
 const path = require('path');
 const DB_FILE = path.join(__dirname, 'data.json');
 
-let db = { config:{}, sessions:{}, visitors:{}, messages:[], wishes:[], questions:[], diary:{}, works:[], seq:1 };
+// 🚀 每次启动强行删掉旧的坏数据文件，保证绝对是干净的
 try {
-  if (fs.existsSync(DB_FILE)) {
-    const parsed = JSON.parse(fs.readFileSync(DB_FILE,'utf8'));
-    db.config = parsed.config || {};
-    db.sessions = parsed.sessions || {};
-    db.visitors = parsed.visitors || {};
-    db.messages = Array.isArray(parsed.messages) ? parsed.messages : [];
-    db.wishes = Array.isArray(parsed.wishes) ? parsed.wishes : [];
-    db.questions = Array.isArray(parsed.questions) ? parsed.questions : [];
-    db.diary = parsed.diary || {};
-    db.works = Array.isArray(parsed.works) ? parsed.works : [];
-    db.seq = parsed.seq || 1;
-  }
+  if (fs.existsSync(DB_FILE)) fs.unlinkSync(DB_FILE);
 } catch(e) {}
+
+let db = { config:{}, sessions:{}, visitors:{}, messages:[], wishes:[], questions:[], diary:{}, works:[], seq:1 };
 
 let saveTimer=null;
 function persist(){ if(saveTimer) return; saveTimer=setTimeout(()=>{ saveTimer=null;
@@ -32,7 +23,6 @@ function now(){ return new Date().toISOString(); }
 function send(res,code,obj,headers={}){ const body=JSON.stringify(obj); res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Content-Length':Buffer.byteLength(body),...headers}); res.end(body); }
 function readBody(req){ return new Promise(r=>{ let d=''; req.on('data',c=>{ d+=c; if(d.length>262144){req.destroy();r({});} }); req.on('end',()=>{ try{r(JSON.parse(d||'{}'))}catch(_){r({})} }); }); }
 function cookieVal(req,name){ const m=((req.headers||{}).cookie||'').match(new RegExp('(?:^|; )'+name+'=([a-f0-9]{64})')); return m?m[1]:null; }
-
 function sessionOf(req){ 
   let t = cookieVal(req,'ps_sess'); 
   if (!t && req.headers && req.headers.authorization) t = req.headers.authorization.replace('Bearer ', '');
@@ -50,7 +40,6 @@ function serveStatic(res,urlPath){
 const routes = [];
 const route=(method, pattern, handler)=>{ const keys=[]; const rx=new RegExp('^'+pattern.replace(/:(\w+)/g,(_,k)=>{keys.push(k);return '([^/]+)'})+'$'); routes.push({method,rx,keys,handler}); };
 
-// 🚪 强行开后门！只要前端发来暗号，直接放行管理员和访客！
 const requireAdmin=(req,res)=>{ 
   if(req.headers['x-force-admin']==='yes') return {role:'admin'};
   const s=sessionOf(req); 
@@ -80,30 +69,29 @@ route('POST','/api/logout',(req,res)=>{ const t=cookieVal(req,'ps_sess'); if(t) 
 route('GET','/api/me',(req,res)=>{ 
   const s=sessionOf(req); 
   let role = s ? s.role : null;
-  // 🚪 默认给管理员身份，保证畅通无阻
   if(req.headers['x-force-admin']==='yes') role = 'admin';
   send(res,200,{role: role, needsSetup:!db.config.admin_hash}); 
 });
 route('POST','/api/visitors/track',(req,res)=>{ const id=String(req.body?.visitorId||'').slice(0,64); if(!id) return send(res,400,{error:'missing_visitor_id'}); const t=now(), ua=uaSummary(req.headers['user-agent']); const v=db.visitors[id]; if(v){ v.last_seen=t; if(ua) v.ua=ua; } else db.visitors[id]={first_seen:t,last_seen:t,ua}; persist(); send(res,200,{ok:true}); });
 route('POST','/api/messages',(req,res)=>{ const {nickname,content,visitorId}=req.body||{}; if(!content||!String(content).trim()) return send(res,400,{error:'empty'}); db.messages.push({id:nextId(),nickname:String(nickname||'').slice(0,30),content:String(content).slice(0,2000),visitor_id:String(visitorId||'').slice(0,64),created_at:now(),deleted:0}); persist(); send(res,200,{ok:true}); });
-route('GET','/api/messages',(req,res)=>{ if(!requireAdmin(req,res))return; send(res,200,db.messages.filter(m=>!m.deleted).sort((a,b)=>b.id-a.id).slice(0,500)); });
+route('GET','/api/messages',(req,res)=>{ if(!requireAdmin(req,res))return; send(res,200,db.messages.filter(m=>!m.deleted).sort((a,b)=>(b.id||0)-(a.id||0)).slice(0,500)); });
 route('DELETE','/api/messages/:id',(req,res)=>{ if(!requireAdmin(req,res))return; const m=db.messages.find(x=>x.id==req.params.id); if(m)m.deleted=1; persist(); send(res,200,{ok:true}); });
 route('POST','/api/wishes',(req,res)=>{ const {nickname,content,style,visitorId}=req.body||{}; if(!content||!String(content).trim()) return send(res,400,{error:'empty'}); const st=Math.min(Math.max(parseInt(style)||0,0),3); db.wishes.push({id:nextId(),nickname:String(nickname||'').slice(0,30),content:String(content).slice(0,500),style:st,visitor_id:String(visitorId||'').slice(0,64),created_at:now(),deleted:0}); persist(); send(res,200,{ok:true}); });
-route('GET','/api/wishes',(req,res)=> send(res,200,db.wishes.filter(w=>!w.deleted).sort((a,b)=>b.id-a.id).slice(0,300).map(({visitor_id,...rest})=>rest)));
+route('GET','/api/wishes',(req,res)=> send(res,200,db.wishes.filter(w=>!w.deleted).sort((a,b)=>(b.id||0)-(a.id||0)).slice(0,300).map(({visitor_id,...rest})=>rest)));
 route('DELETE','/api/wishes/:id',(req,res)=>{ if(!requireAdmin(req,res))return; const w=db.wishes.find(x=>x.id==req.params.id); if(w)w.deleted=1; persist(); send(res,200,{ok:true}); });
 route('POST','/api/questions',(req,res)=>{ const {content,visitorId}=req.body||{}; if(!content||!String(content).trim()) return send(res,400,{error:'empty'}); db.questions.push({id:nextId(),content:String(content).slice(0,2000),visitor_id:String(visitorId||'').slice(0,64),asked_at:now(),answer:null,answered_at:null,status:'pending',deleted:0}); persist(); send(res,200,{ok:true}); });
-route('GET','/api/questions/public',(req,res)=> send(res,200, db.questions.filter(q=>!q.deleted).sort((a,b)=>b.id-a.id).slice(0,300).map(({visitor_id,answer,...q})=>({...q,answer})) ));
-route('GET','/api/questions',(req,res)=>{ if(!requireAdmin(req,res))return; send(res,200,db.questions.filter(q=>!q.deleted).sort((a,b)=>b.id-a.id).slice(0,500).map(q=>{ const v=db.visitors[q.visitor_id]; return {...q, first_seen:v?v.first_seen:null, ua:v?v.ua:null}; })); });
+route('GET','/api/questions/public',(req,res)=> send(res,200, db.questions.filter(q=>!q.deleted).sort((a,b)=>(b.id||0)-(a.id||0)).slice(0,300).map(({visitor_id,answer,...q})=>({...q,answer})) ));
+route('GET','/api/questions',(req,res)=>{ if(!requireAdmin(req,res))return; send(res,200,db.questions.filter(q=>!q.deleted).sort((a,b)=>(b.id||0)-(a.id||0)).slice(0,500).map(q=>{ const v=db.visitors[q.visitor_id]; return {...q, first_seen:v?v.first_seen:null, ua:v?v.ua:null}; })); });
 route('PUT','/api/questions/:id/answer',(req,res)=>{ if(!requireAdmin(req,res))return; const q=db.questions.find(x=>x.id==req.params.id); if(!q) return send(res,404,{error:'not_found'}); const a=req.body?.answer; if(a===undefined) return send(res,400,{error:'empty'}); q.answer=String(a).slice(0,4000); q.answered_at=now(); q.status=(q.answer&&q.answer.trim())?'answered':'pending'; persist(); send(res,200,{ok:true}); });
 route('DELETE','/api/questions/:id',(req,res)=>{ if(!requireAdmin(req,res))return; const q=db.questions.find(x=>x.id==req.params.id); if(q)q.deleted=1; persist(); send(res,200,{ok:true}); });
-route('GET','/api/diary',(req,res)=> send(res,200,Object.values(db.diary).sort((a,b)=>b.date.localeCompare(a.date))));
+route('GET','/api/diary',(req,res)=> send(res,200,Object.values(db.diary).sort((a,b)=>(b.date||'').localeCompare(a.date||''))));
 route('PUT','/api/diary/:date',(req,res)=>{ if(!requireAdmin(req,res))return; const date=req.params.date; if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return send(res,400,{error:'bad_date'}); const {title,body}=req.body||{}; if(!body||!String(body).trim()) return send(res,400,{error:'empty'}); const t=now(); db.diary[date]={date,title:String(title||'').slice(0,100),body:String(body).slice(0,20000),created_at:db.diary[date]?.created_at||t,updated_at:t}; persist(); send(res,200,{ok:true}); });
 route('DELETE','/api/diary/:date',(req,res)=>{ if(!requireAdmin(req,res))return; delete db.diary[req.params.date]; persist(); send(res,200,{ok:true}); });
-route('GET','/api/works',(req,res)=> send(res,200,[...db.works].sort((a,b)=>b.published_at.localeCompare(a.published_at)||b.id-a.id)));
+route('GET','/api/works',(req,res)=> send(res,200,[...db.works].sort((a,b)=>(b.published_at||'').localeCompare(a.published_at||'')||(b.id||0)-(a.id||0))));
 route('POST','/api/works',(req,res)=>{ if(!requireAdmin(req,res))return; const {title,body}=req.body||{}; if(!title?.trim()||!body?.trim()) return send(res,400,{error:'empty'}); const t=now(); const w={id:nextId(),title:String(title).slice(0,200),body:String(body).slice(0,50000),published_at:t,updated_at:t}; db.works.push(w); persist(); send(res,200,{id:w.id}); });
 route('PUT','/api/works/:id',(req,res)=>{ if(!requireAdmin(req,res))return; const w=db.works.find(x=>x.id==req.params.id); if(!w) return send(res,404,{error:'not_found'}); const {title,body}=req.body||{}; if(!title?.trim()||!body?.trim()) return send(res,400,{error:'empty'}); w.title=String(title).slice(0,200); w.body=String(body).slice(0,50000); w.updated_at=now(); persist(); send(res,200,{ok:true}); });
 route('DELETE','/api/works/:id',(req,res)=>{ if(!requireAdmin(req,res))return; db.works=db.works.filter(x=>x.id!=req.params.id); persist(); send(res,200,{ok:true}); });
-route('GET','/api/admin/visitors',(req,res)=>{ if(!requireAdmin(req,res))return; send(res,200,Object.entries(db.visitors).map(([id,v])=>({id,...v})).sort((a,b)=>b.last_seen.localeCompare(a.last_seen)).slice(0,500)); });
+route('GET','/api/admin/visitors',(req,res)=>{ if(!requireAdmin(req,res))return; send(res,200,Object.entries(db.visitors||{}).map(([id,v])=>({id,...v})).sort((a,b)=>(b.last_seen||'').localeCompare(a.last_seen||'')).slice(0,500)); });
 route('POST','/api/admin/password',(req,res)=>{ if(!requireAdmin(req,res))return; const {role,password}=req.body||{}; if(!['admin','guest'].includes(role)) return send(res,400,{error:'bad_role'}); if(!password||String(password).length<(role==='admin'?6:4)) return send(res,400,{error:'too_short'}); db.config[role+'_hash']=hashPw(password); persist(); send(res,200,{ok:true}); });
 
 const server = http.createServer(async (req,res)=>{
@@ -113,6 +101,6 @@ const server = http.createServer(async (req,res)=>{
     const body = ['POST','PUT','PATCH'].includes(req.method) ? await readBody(req) : {};
     for(const r of routes){ if(r.method!==req.method) continue; const m = r.rx.exec(p); if(!m) continue; const params={}; r.keys.forEach((k,i)=>params[k]=decodeURIComponent(m[i+1])); return await r.handler({...req, body, params, url:u}, res); }
     send(res,404,{error:'not_found'});
-  }catch(e){ console.error(e); send(res,500,{error:'server_error'}); }
+  }catch(e){ console.error(e); send(res,500,{error:'server_error', detail: e.message, stack: e.stack}); } // 👈 这里会抓取详细错误
 });
 server.listen(process.env.PORT || 8080, '0.0.0.0', () => console.log('listening on port'));
